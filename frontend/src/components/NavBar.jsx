@@ -17,11 +17,15 @@ function NavBar() {
 
             {user && (
                 <div className="nav-links">
-                    <Link to="/book">Book Appointment</Link>
-                    <Link to="/my-appointments">My Appointments</Link>
-
                     {user.role === "doctor" && (
                         <Link to="/doctor">Doctor Panel</Link>
+                    )}
+
+                    {user.role === "patient" && (
+                        <>
+                            <Link to="/book">Book Appointment</Link>
+                            <Link to="/my-appointments">My Appointments</Link>
+                        </>
                     )}
 
                     <button onClick={handleLogout}>Logout</button>

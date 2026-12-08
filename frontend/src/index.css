@@ -97,6 +97,42 @@ button:disabled {
     gap: 14px;
 }
 
+.role-picker {
+    display: flex;
+    gap: 10px;
+    border: 0;
+    padding: 0;
+    text-align: left;
+}
+
+.role-picker legend {
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.role-option {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px;
+    border: 1px solid #ccd6dd;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.role-option.selected {
+    border-color: #087e8b;
+    color: #087e8b;
+    background: #eef9fa;
+}
+
+.role-option input {
+    width: auto;
+    margin: 0;
+}
+
 input, select {
     width: 100%;
     padding: 12px;
@@ -109,6 +145,17 @@ input, select {
     background: transparent;
     color: #087e8b;
     padding: 5px;
+}
+
+.login-help {
+    display: block;
+    margin-top: 18px;
+    line-height: 1.6;
+    color: #526370;
+}
+
+.login-help code {
+    color: #263746;
 }
 
 .page-container {

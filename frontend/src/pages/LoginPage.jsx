@@ -10,6 +10,7 @@ function LoginPage() {
     const navigate = useNavigate();
 
     const [register, setRegister] = useState(false);
+    const [loginRole, setLoginRole] = useState("patient");
 
     const [form, setForm] = useState({
         name: "",
@@ -45,7 +46,10 @@ function LoginPage() {
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify(form)
+                    body: JSON.stringify({
+                        ...form,
+                        ...(!register && { role: loginRole })
+                    })
                 }
             );
 
@@ -85,11 +89,10 @@ function LoginPage() {
 
                 login(data);
 
-                navigate(
-                    data.user.role === "doctor"
-                        ? "/doctor"
-                        : "/book"
-                );
+                const destination = data.user.role === "doctor"
+                    ? "/doctor"
+                    : "/book";
+                navigate(destination, { replace: true });
             }
 
         } catch (err) {
@@ -111,6 +114,24 @@ function LoginPage() {
                 </h2>
 
                 <form onSubmit={handleSubmit}>
+
+                    {!register && (
+                        <fieldset className="role-picker">
+                            <legend>Login as</legend>
+                            {["patient", "doctor"].map((role) => (
+                                <label key={role} className={loginRole === role ? "role-option selected" : "role-option"}>
+                                    <input
+                                        type="radio"
+                                        name="loginRole"
+                                        value={role}
+                                        checked={loginRole === role}
+                                        onChange={() => setLoginRole(role)}
+                                    />
+                                    {role === "patient" ? "Patient" : "Doctor"}
+                                </label>
+                            ))}
+                        </fieldset>
+                    )}
 
                     {register && (
                         <>
@@ -168,26 +189,30 @@ function LoginPage() {
                     <p className="error">{error}</p>
                 )}
 
-                <p>
-                    {register
-                        ? "Already registered?"
-                        : "New patient?"}
+                {(register || loginRole === "patient") && (
+                    <p>
+                        {register ? "Already registered?" : "New patient?"}
 
-                    <button
-                        type="button"
-                        className="text-btn"
-                        onClick={() => {
-                            setRegister(!register);
-                            setError("");
-                        }}
-                    >
-                        {register ? "Login" : "Register"}
-                    </button>
-                </p>
+                        <button
+                            type="button"
+                            className="text-btn"
+                            onClick={() => {
+                                setRegister(!register);
+                                setError("");
+                            }}
+                        >
+                            {register ? "Login" : "Register"}
+                        </button>
+                    </p>
+                )}
 
-                <small>
-                    Doctor demo: doctor@medislot.com
-                </small>
+                {!register && loginRole === "doctor" && (
+                    <small className="login-help">
+                        Demo doctor: doctor@medislot.com / Doctor@123
+                        <br />
+                        If these credentials don’t work, run <code>npm run seed</code> in the backend folder first.
+                    </small>
+                )}
 
             </div>
         </div>

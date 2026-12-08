@@ -32,8 +32,16 @@ const seedData = async () => {
             }
         ];
 
-        await Doctor.deleteMany({});
-        const savedDoctors = await Doctor.insertMany(doctors);
+        const savedDoctors = await Promise.all(
+            doctors.map(doctor => Doctor.findOneAndUpdate(
+                {
+                    name: doctor.name,
+                    specialization: doctor.specialization
+                },
+                { $setOnInsert: doctor },
+                { upsert: true, new: true, setDefaultsOnInsert: true }
+            ))
+        );
 
         const email = "doctor@medislot.com";
         const password = await bcrypt.hash("Doctor@123", 10);

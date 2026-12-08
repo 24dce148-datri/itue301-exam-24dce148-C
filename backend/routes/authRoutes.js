@@ -44,7 +44,7 @@ router.post("/register", async (req, res, next) => {
 
 router.post("/login", async (req, res, next) => {
     try {
-        const { email, password } = req.body;
+        const { email, password, role } = req.body;
 
         const user = await User.findOne({
             email: email?.toLowerCase()
@@ -63,6 +63,13 @@ router.post("/login", async (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
+            });
+        }
+
+        if (role && user.role !== role) {
+            return res.status(403).json({
+                success: false,
+                message: `This account is not registered as a ${role}. Please choose the correct login type.`
             });
         }
 

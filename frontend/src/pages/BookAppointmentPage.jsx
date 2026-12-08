@@ -6,8 +6,16 @@ import { useAuth } from "../context/AuthContext";
 const API = import.meta.env.VITE_API_URL;
 
 const slots = [
-    "09:00", "09:30", "10:00", "10:30",
-    "11:00", "11:30", "12:00", "12:30"
+    "09:00", "09:30",
+    "10:00", "10:30",
+    "11:00", "11:30",
+    "12:00", "12:30",
+    "13:00", "13:30",
+    "14:00", "14:30",
+    "15:00", "15:30",
+    "16:00", "16:30",
+    "17:00", "17:30",
+    "18:00", "18:30"
 ];
 
 function BookAppointmentPage() {
@@ -29,7 +37,7 @@ function BookAppointmentPage() {
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(data.message);
+                    throw new Error(data.message || "Failed to load doctors");
                 }
 
                 setDoctors(data.doctors);
@@ -81,24 +89,31 @@ function BookAppointmentPage() {
             }
 
             if (!response.ok) {
-                throw new Error(data.message);
+                throw new Error(
+                    data.message || "Appointment booking failed"
+                );
             }
 
             setMessage(
-                `Appointment booked! Number: ${data.appointment.appointmentNo}`
+                `Appointment booked successfully! Number: ${data.appointment.appointmentNo}`
             );
+
         } catch (error) {
             setMessage(error.message);
         }
     };
 
-    if (loading) return <p>Loading doctors...</p>;
+    if (loading) {
+        return <p>Loading doctors...</p>;
+    }
 
     return (
         <div className="page-container">
+
             <h1>Book Appointment</h1>
 
             <form className="booking-form" onSubmit={handleSubmit}>
+
                 <label>Select Doctor</label>
 
                 <select
@@ -135,10 +150,17 @@ function BookAppointmentPage() {
                 <select
                     value={timeSlot}
                     onChange={e => setTimeSlot(e.target.value)}
+                    required
                 >
                     {slots.map(slot => (
                         <option key={slot} value={slot}>
-                            {slot}
+                            {new Date(
+                                `2000-01-01T${slot}:00`
+                            ).toLocaleTimeString("en-US", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                hour12: true
+                            })}
                         </option>
                     ))}
                 </select>
@@ -158,9 +180,13 @@ function BookAppointmentPage() {
                 <button disabled={!selectedDoctor}>
                     Book Appointment
                 </button>
+
             </form>
 
-            {message && <p className="message">{message}</p>}
+            {message && (
+                <p className="message">{message}</p>
+            )}
+
         </div>
     );
 }
